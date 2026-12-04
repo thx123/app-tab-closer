@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "App Tab Closer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Closes the leftover browser tab after a Zoom, Slack or Teams link hands off to the desktop app",
   "permissions": [
     "storage"

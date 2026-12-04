@@ -178,52 +178,69 @@ test("#success counts as a launch only if focus already left", async () => {
   assert.equal(focused.closed(), false);
 });
 
-// --- Slack: a redirect page; finishing loading is the launch ---
+// --- Slack: a redirect page; the countdown starts when it opens ---
 
-test("Slack: closes after the page loads and the app takes focus", async () => {
+test("Slack: closes after the countdown with no focus change at all", async () => {
+  // A link clicked in another app: Slack opens before Chrome activates, so
+  // the page never loses focus.
   const page = await loadPage({ url: SLACK });
-  await page.finishLoad();
-  await page.blur();
-  assert.equal(page.toastText(), "Slack opened. Closing this tab in 5 seconds");
-  await page.tick(5000);
+  assert.equal(page.toastText(), "Opening in the Slack app. Closing this tab in 5 seconds");
+  await page.tick(4000);
+  assert.equal(page.closed(), false);
+  await page.tick(1000);
   assert.equal(page.closed(), true);
 });
 
-test("Slack: stays open if the app never takes focus", async () => {
+test("Slack: the measured timeline (slack:// at 0.4s, Chrome focus at 2.1s) still closes", async () => {
   const page = await loadPage({ url: SLACK });
-  await page.finishLoad();
-  await page.tick(30000);
+  await page.tick(400);
+  page.launch("slack://T0123456789/magic-login"); // Slack's page opening the app
+  await page.tick(1700);
+  await page.focus(); // Chrome activating late and covering Slack
+  await page.tick(2900);
+  assert.equal(page.closed(), true);
+});
+
+test("Slack: Cancel keeps the tab open", async () => {
+  const page = await loadPage({ url: SLACK });
+  page.toast().querySelector("button").click();
   assert.equal(page.toast(), null);
-  assert.equal(page.closed(), false);
-});
-
-test("Slack: losing focus before the page has loaded doesn't close it", async () => {
-  const page = await loadPage({ url: SLACK });
-  await page.blur();
   await page.tick(30000);
   assert.equal(page.closed(), false);
 });
 
-test("Slack: clicking the page's 'Open in browser' keeps the tab", async () => {
+test("Slack: clicking the page's 'open this link in your browser' keeps the tab", async () => {
   const page = await loadPage({ url: SLACK });
-  await page.finishLoad();
+  await page.tick(1000);
   page.window.document.getElementById("browser-join").dispatchEvent(new page.window.Event("pointerdown", { bubbles: true }));
-  await page.blur();
   await page.tick(30000);
   assert.equal(page.closed(), false);
+});
+
+test("Slack: typing on the page keeps the tab", async () => {
+  const page = await loadPage({ url: SLACK });
+  page.window.document.body.dispatchEvent(new page.window.KeyboardEvent("keydown", { key: "a", bubbles: true }));
+  await page.tick(30000);
+  assert.equal(page.closed(), false);
+});
+
+test("Slack: uses the configured delay; 0 closes right away", async () => {
+  const two = await loadPage({ url: SLACK, settings: { delaySeconds: 2 } });
+  await two.tick(2000);
+  assert.equal(two.closed(), true);
+  const zero = await loadPage({ url: SLACK, settings: { delaySeconds: 0 } });
+  assert.equal(zero.toast(), null);
+  assert.equal(zero.closed(), true);
 });
 
 test("Slack: an /archives link closes too", async () => {
   const page = await loadPage({ url: "https://example.slack.com/archives/C0123456789/p1234567890123456" });
-  await page.finishLoad();
-  await page.blur();
   await page.tick(5000);
   assert.equal(page.closed(), true);
 });
 
 test("Slack in the browser (app.slack.com) is never touched", async () => {
   const page = await loadPage({ url: "https://app.slack.com/client/T1/C1" });
-  await page.finishLoad();
   page.launch("slack://channel?team=T1");
   await page.blur();
   await page.tick(30000);
@@ -242,9 +259,8 @@ test("Teams: closes after msteams:// launches and the app takes focus", async ()
   assert.equal(page.closed(), true);
 });
 
-test("Teams: doesn't arm on load alone", async () => {
+test("Teams: doesn't arm without a launch", async () => {
   const page = await loadPage({ url: TEAMS });
-  await page.finishLoad();
   await page.blur();
   await page.tick(30000);
   assert.equal(page.closed(), false);
@@ -254,7 +270,6 @@ test("Teams: doesn't arm on load alone", async () => {
 
 test("a disabled app's tab is left open", async () => {
   const slack = await loadPage({ url: SLACK, settings: { disabled: ["slack"] } });
-  await slack.finishLoad();
   await slack.blur();
   await slack.tick(30000);
   assert.equal(slack.toast(), null);

@@ -46,7 +46,9 @@
   // The page tried to open its app. Wait for the page to lose focus, which
   // is the only sign a page gets that the app (or Chrome's prompt) opened.
   function onLaunch() {
-    if (state === "closing") return;
+    // countdownOnOpen pages are already counting (Slack's page navigates to
+    // slack:// ~0.4s in); a launch must not restart or re-arm them.
+    if (state === "closing" || rule.countdownOnOpen) return;
     clearTimers();
     removeToast();
     state = "waiting";
@@ -61,7 +63,7 @@
   // prompt, or came back to the tab. Stop, and close only if focus leaves
   // again soon (clicking "Open" in the prompt hands focus to the app).
   function onFocusBack() {
-    if (state !== "counting") return;
+    if (state !== "counting" || rule.countdownOnOpen) return;
     clearTimers();
     removeToast();
     state = "waiting";
@@ -131,7 +133,9 @@
   function updateToast() {
     if (!toast) return;
     const unit = remaining === 1 ? "second" : "seconds";
-    toast.message.textContent = `${rule.name} opened. Closing this tab in ${remaining} ${unit}`;
+    // countdownOnOpen pages can't tell whether the app really opened.
+    const what = rule.countdownOnOpen ? `Opening in the ${rule.name} app.` : `${rule.name} opened.`;
+    toast.message.textContent = `${what} Closing this tab in ${remaining} ${unit}`;
   }
 
   function removeToast() {
@@ -147,12 +151,12 @@
     });
   }
 
-  // Redirect pages that open the app without a navigation we can see: the
-  // page finishing loading is the launch.
-  if (rule.armOnLoad) {
-    if (document.readyState === "complete") onLaunch();
-    else window.addEventListener("load", onLaunch, { once: true });
-  }
+  // Redirect pages (Slack): count down as soon as the page opens. Focus is
+  // no signal here: for a link clicked in another app, the app opens before
+  // Chrome activates, so the page never loses focus, and Chrome then sits
+  // in front of the app with the tab focused. Clicking, typing or Cancel
+  // still keeps the tab.
+  if (rule.countdownOnOpen) startCountdown();
 
   // Fallback for launches the Navigation API doesn't report (e.g. from a
   // hidden iframe): the page marks itself after trying. By then its own

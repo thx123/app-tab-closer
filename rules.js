@@ -8,9 +8,11 @@
 //              when `host` and `path` both match and `notHost` doesn't.
 //   launch     the app's URL scheme. The page navigating to it is the
 //              "app is opening" signal.
-//   armOnLoad  true when the page launches the app in a way the Navigation
-//              API can't see (a redirect page with no visible navigation):
-//              the page finishing loading counts as the launch instead.
+//   countdownOnOpen  true for redirect pages whose only job is to hand off
+//              (Slack): the countdown starts as soon as the page opens,
+//              without waiting for the app to take focus. Focus is no
+//              signal there: for a link clicked in another app, the app
+//              opens before Chrome activates, so the page never loses focus.
 //   successHash  optional fragment the page sets after a launch it tried.
 (function (root) {
   const RULES = [
@@ -30,7 +32,7 @@
       description: "Slack links (slack.com /archives, /app_redirect, /docs), never Slack in the browser (app.slack.com)",
       urls: [{ host: /(^|\.)slack\.com$/, notHost: /^app\.slack\.com$/, path: /^\/(archives|app_redirect|docs)(\/|$)/ }],
       launch: /^slack:/i,
-      armOnLoad: true,
+      countdownOnOpen: true,
       examples: [
         "https://example.slack.com/archives/C0123456789/p1234567890123456",
         "https://example.slack.com/docs/T0123456789/F0123456789",

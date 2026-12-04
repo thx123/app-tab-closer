@@ -23,11 +23,6 @@ async function loadPage({ url = ZOOM, referrer = "", settings = {} } = {}) {
   );
   const w = dom.window;
 
-  // Content scripts run at document_start, before the page has loaded: let
-  // jsdom finish loading, then pretend it hasn't. page.finishLoad() ends it.
-  await flush();
-  Object.defineProperty(w.document, "readyState", { value: "loading", configurable: true });
-
   // Fake clock: timers only run when the test calls tick().
   let now = 0;
   let nextId = 1;
@@ -86,12 +81,6 @@ async function loadPage({ url = ZOOM, referrer = "", settings = {} } = {}) {
       const e = new w.Event("navigate", { cancelable: true });
       e.destination = { url: launchUrl };
       w.navigation.dispatchEvent(e);
-    },
-    // The page finishing loading (what arms redirect pages like Slack's).
-    async finishLoad() {
-      Object.defineProperty(w.document, "readyState", { value: "complete", configurable: true });
-      w.dispatchEvent(new w.Event("load"));
-      await flush();
     },
     // The app (or Chrome's "Open <app>?" prompt) taking focus.
     async blur() {

@@ -12,15 +12,13 @@ It replaces the standalone `zoom-tab-closer` and `close-slack-tabs` extensions. 
 | Slack | `*.slack.com` `/archives`, `/app_redirect`, `/docs` | `app.slack.com` (Slack in the browser) |
 | Microsoft Teams | `teams.microsoft.com/l/meetup-join/`, `teams.live.com/meet/` | |
 
-The tab stays open if you cancel, click or type on the page (e.g. **Join from your browser**), come back to the tab during the countdown, or the app never opens (e.g. it isn't installed).
+Clicking or typing on the page (e.g. **Join from your browser**), or pressing **Cancel**, always keeps the tab.
 
 ## How it decides
 
-It only closes a tab once the app has really taken over:
+**Zoom and Teams** close only once the app has really taken over. The page navigates to the app's URL scheme (`zoommtg://`, `msteams://`), then has 3 seconds to lose focus, which is the only sign a page gets that the app (or Chrome's *Open … ?* prompt) opened. Then the countdown starts. The tab stays open if the app never takes focus (e.g. it isn't installed) or you come back to the tab during the countdown.
 
-- **Zoom and Teams** navigate to the app's URL scheme (`zoommtg://`, `msteams://`). That is the launch.
-- **Slack** redirect pages don't show a visible navigation, so the page finishing loading counts as the launch.
-- After a launch the page has 3 seconds to lose focus, which is the only sign a page gets that the app (or Chrome's *Open … ?* prompt) opened. Then the countdown starts. No focus change means nothing closes.
+**Slack** redirect pages start the countdown as soon as they open. Focus is no signal there: for a link clicked in another app, Slack opens before Chrome comes to the front, so the page never loses focus, and Chrome then sits in front of Slack. The trade-off: if the Slack app isn't installed, the tab still closes unless you cancel.
 
 ## Install
 
