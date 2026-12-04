@@ -1,0 +1,54 @@
+# App Tab Closer
+
+Closes the leftover browser tab after a link hands off to a desktop app: Zoom meeting links, Slack links and Microsoft Teams meeting links, wherever you clicked them. Once the app opens, the tab shows a countdown (5 seconds by default) with a **Cancel** button, then closes.
+
+It replaces the standalone `zoom-tab-closer` and `close-slack-tabs` extensions. Load this one instead of both.
+
+## What it closes
+
+| App | Pages | Never |
+| --- | --- | --- |
+| Zoom | `*.zoom.us` `/j/`, `/s/`, `/my/`, `/w/` | |
+| Slack | `*.slack.com` `/archives`, `/app_redirect`, `/docs` | `app.slack.com` (Slack in the browser) |
+| Microsoft Teams | `teams.microsoft.com/l/meetup-join/`, `teams.live.com/meet/` | |
+
+The tab stays open if you cancel, click or type on the page (e.g. **Join from your browser**), come back to the tab during the countdown, or the app never opens (e.g. it isn't installed).
+
+## How it decides
+
+It only closes a tab once the app has really taken over:
+
+- **Zoom and Teams** navigate to the app's URL scheme (`zoommtg://`, `msteams://`). That is the launch.
+- **Slack** redirect pages don't show a visible navigation, so the page finishing loading counts as the launch.
+- After a launch the page has 3 seconds to lose focus, which is the only sign a page gets that the app (or Chrome's *Open … ?* prompt) opened. Then the countdown starts. No focus change means nothing closes.
+
+## Install
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select this folder (the one containing `manifest.json`).
+3. The first time Chrome asks to open an app, tick **Always allow … to open links of this type**. Otherwise the tab can close before you click **Open**.
+4. Remove the old Zoom Tab Closer and Close Slack redirect tabs extensions, or the two will race to close the same tab.
+
+## Options
+
+Right-click the icon → **Options**:
+
+- **Close after (seconds):** 0–60. 0 closes right away.
+- **Close tabs for:** a switch per app.
+
+## Adding another app
+
+1. Add a rule to `rules.js` (URL patterns, the app's URL scheme, and a couple of `examples` / `nonExamples`).
+2. Add the matching URL pattern(s) to `content_scripts.matches` in `manifest.json`.
+3. Run the tests. `test/rules.test.js` fails if a rule's examples aren't covered by the manifest.
+
+## Permissions
+
+Host access to the pages in the table above, plus `storage` for the options. No `tabs` permission, no tokens, no network requests.
+
+## Tests
+
+```sh
+npm install
+npm test
+```
