@@ -6,7 +6,7 @@
 
 This extension stores only your **countdown length** and which apps are switched on, using Chrome's `storage.sync` API. If you are signed into Chrome, they may sync across your devices via your Google account.
 
-On Zoom, Slack and Microsoft Teams launch pages, it watches for the page opening the desktop app. This happens only in the page; nothing is saved or sent.
+On Zoom, Slack, Microsoft Teams and T3 Code launch pages, it watches for the page opening the desktop app. This happens only in the page; nothing is saved or sent.
 
 ## Data sharing
 
@@ -14,7 +14,7 @@ The extension makes no network requests. No analytics, no third parties.
 
 ## Permissions
 
-- **Host access to Zoom, Slack and Teams launch pages** — detects when the app opens and shows the countdown
+- **Host access to Zoom, Slack, Teams and T3 Code launch pages** — detects when the app opens and shows the countdown
 - **storage** — saves your countdown length and per-app switches
 
 ## Contact

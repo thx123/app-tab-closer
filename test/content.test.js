@@ -266,6 +266,28 @@ test("Teams: doesn't arm without a launch", async () => {
   assert.equal(page.closed(), false);
 });
 
+// --- T3 Code ---
+
+const T3 = "https://app.t3.codes/threads/env-1/thread-1";
+
+test("T3 Code: closes after Open in desktop app launches t3code:// and the app takes focus", async () => {
+  const page = await loadPage({ url: T3 });
+  // Clicking the chooser's button is a pointerdown before the launch.
+  page.window.document.getElementById("launch").dispatchEvent(new page.window.Event("pointerdown", { bubbles: true }));
+  page.launch("t3code://app/threads/env-1/thread-1");
+  await page.blur();
+  assert.equal(page.toastText(), "T3 Code opened. Closing this tab in 5 seconds");
+  await page.tick(5000);
+  assert.equal(page.closed(), true);
+});
+
+test("T3 Code: Continue in browser (no launch) keeps the tab", async () => {
+  const page = await loadPage({ url: T3 });
+  await page.blur();
+  await page.tick(30000);
+  assert.equal(page.closed(), false);
+});
+
 // --- Per-app switch ---
 
 test("a disabled app's tab is left open", async () => {

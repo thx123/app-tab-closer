@@ -52,6 +52,18 @@
       examples: ["https://teams.microsoft.com/l/meetup-join/19%3ameeting_abc/0", "https://teams.live.com/meet/123"],
       nonExamples: ["https://teams.microsoft.com/v2/", "https://teams.microsoft.com.example.com/l/meetup-join/1"],
     },
+    {
+      // app.t3.codes thread links (what T3 Code hands to outside apps) open
+      // a chooser page; "Open in desktop app", or a remembered choice,
+      // navigates to t3code://app/threads/...
+      id: "t3code",
+      name: "T3 Code",
+      description: "T3 Code thread links (app.t3.codes/threads/...)",
+      urls: [{ host: /^app\.t3\.codes$/, path: /^\/threads\/[^/]+\/[^/]+\/?$/ }],
+      launch: /^t3code(-dev)?:/i,
+      examples: ["https://app.t3.codes/threads/11111111-1111-1111-1111-111111111111/22222222-2222-2222-2222-222222222222"],
+      nonExamples: ["https://app.t3.codes/", "https://app.t3.codes/settings", "https://app.t3.codes/threads/", "https://t3.codes/threads/a/b"],
+    },
   ];
 
   const DEFAULTS = { delaySeconds: 5, disabled: [] };

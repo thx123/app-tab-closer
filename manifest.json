@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "App Tab Closer",
-  "version": "1.0.1",
-  "description": "Closes the leftover browser tab after a Zoom, Slack or Teams link hands off to the desktop app",
+  "version": "1.1.0",
+  "description": "Closes the leftover browser tab after a Zoom, Slack, Teams or T3 Code link hands off to the desktop app",
   "permissions": [
     "storage"
   ],
@@ -24,7 +24,8 @@
         "https://*.slack.com/app_redirect*",
         "https://*.slack.com/docs/*",
         "https://teams.microsoft.com/l/meetup-join/*",
-        "https://teams.live.com/meet/*"
+        "https://teams.live.com/meet/*",
+        "https://app.t3.codes/threads/*"
       ],
       "js": [
         "rules.js",

@@ -1,6 +1,6 @@
 # App Tab Closer
 
-Closes the leftover browser tab after a link hands off to a desktop app: Zoom meeting links, Slack links and Microsoft Teams meeting links, wherever you clicked them. Once the app opens, the tab shows a countdown (5 seconds by default) with a **Cancel** button, then closes.
+Closes the leftover browser tab after a link hands off to a desktop app: Zoom meeting links, Slack links, Microsoft Teams meeting links and T3 Code thread links, wherever you clicked them. Once the app opens, the tab shows a countdown (5 seconds by default) with a **Cancel** button, then closes.
 
 It replaces the standalone `zoom-tab-closer` and `close-slack-tabs` extensions. Load this one instead of both.
 
@@ -11,12 +11,15 @@ It replaces the standalone `zoom-tab-closer` and `close-slack-tabs` extensions. 
 | Zoom | `*.zoom.us` `/j/`, `/s/`, `/my/`, `/w/` | |
 | Slack | `*.slack.com` `/archives`, `/app_redirect`, `/docs` | `app.slack.com` (Slack in the browser) |
 | Microsoft Teams | `teams.microsoft.com/l/meetup-join/`, `teams.live.com/meet/` | |
+| T3 Code | `app.t3.codes/threads/<environment>/<thread>` | the rest of `app.t3.codes` (T3 Code in the browser) |
 
 Clicking or typing on the page (e.g. **Join from your browser**), or pressing **Cancel**, always keeps the tab.
 
 ## How it decides
 
-**Zoom and Teams** close only once the app has really taken over. The page navigates to the app's URL scheme (`zoommtg://`, `msteams://`), then has 3 seconds to lose focus, which is the only sign a page gets that the app (or Chrome's *Open … ?* prompt) opened. Then the countdown starts. The tab stays open if the app never takes focus (e.g. it isn't installed) or you come back to the tab during the countdown.
+**Zoom, Teams and T3 Code** close only once the app has really taken over. The page navigates to the app's URL scheme (`zoommtg://`, `msteams://`, `t3code://`), then has 3 seconds to lose focus, which is the only sign a page gets that the app (or Chrome's *Open … ?* prompt) opened. Then the countdown starts. The tab stays open if the app never takes focus (e.g. it isn't installed) or you come back to the tab during the countdown.
+
+A T3 Code thread link opens a chooser page first. Clicking **Open in desktop app** (or having ticked **Remember my choice** for it) is the launch; **Continue in browser** keeps the tab.
 
 **Slack** redirect pages start the countdown as soon as they open. Focus is no signal there: for a link clicked in another app, Slack opens before Chrome comes to the front, so the page never loses focus, and Chrome then sits in front of Slack. The trade-off: if the Slack app isn't installed, the tab still closes unless you cancel.
 
